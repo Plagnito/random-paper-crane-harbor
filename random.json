@@ -1,0 +1,10 @@
+{
+  "titre": "Le Port aux Grues de Papier",
+  "description": "Plie des grues en papier et guide-les à travers le port au gré du vent, entre les coques et les bouées.",
+  "emoji": "🕊️",
+  "couleur": "#0e7490",
+  "capacites": {
+    "progression": true,
+    "classement": { "sens": "desc", "unite": "grues", "titre": "Grues à bon port" }
+  }
+}

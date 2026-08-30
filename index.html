@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Le Port aux Grues de Papier — vent, pli et harbor</title>
+<meta name="description" content="Plie des grues en papier et guide-les à travers le port au gré du vent, entre les coques et les bouées.">
+<meta property="og:title" content="Le Port aux Grues de Papier">
+<meta property="og:description" content="Guide des grues en papier à travers le port avec des souffles de vent. Un vol contemplatif.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://random.plagnito.com/a/paper-crane-harbor/">
+<meta name="theme-color" content="#0e7490">
+<link rel="canonical" href="https://random.plagnito.com/a/paper-crane-harbor/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%95%8A%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<meta name="robots" content="noindex">
+<style>
+  :root{--ink:#0c2a3a;--muted:#5a7a8a;--paper:#f0f9ff;--paper2:#e0f2fe;--line:#bae6fd;--ac:#0e7490;--ac2:#06b6d4}
+  *{box-sizing:border-box} html,body{height:100%}
+  body{margin:0;background:linear-gradient(180deg,#e0f2fe 0%,#bae6fd 40%,#7dd3fc 100%);color:var(--ink);font-family: ui-sans-system,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;overflow-x:hidden}
+  header{max-width:980px;margin:14px auto 8px;padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(180deg,#f0f9ffef,#e0f2feef);border:1px solid #bae6fd;border-radius:16px;box-shadow:0 8px 24px #0c4a6e18;backdrop-filter: blur(6px)}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .brand .emoji{font-size:26px;filter:drop-shadow(0 2px 6px #0e749035)}
+  .brand h1{margin:0;font-size:17px;white-space:nowrap}
+  .brand p{margin:0;color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @media(max-width:680px){.brand p{display:none}.brand h1{font-size:15px}}
+  .meta{flex:1;min-width:200px;max-width:380px}
+  .meta .title{font-size:12px;color:var(--ac);font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+  .meta .sub{font-size:11px;color:var(--muted);margin-top:1px;min-height:13px}
+  .prog{height:9px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:999px;overflow:hidden;margin-top:7px;position:relative}
+  .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0e7490,#06b6d4 55%,#22d3ee);transition:width .4s cubic-bezier(.22,.8,.3,1)}
+  .prog span{position:absolute;inset:0;display:grid;place-items:center;font-size:10px;color:#0c4a6e;font-weight:800}
+  .actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .btn{appearance:none;border:1px solid #bae6fd;background:linear-gradient(180deg,#f0f9ff,#e0f2fe);color:var(--ink);padding:7px 11px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;transition:.15s;user-select:none}
+  .btn:hover{transform:translateY(-1px);border-color:#7dd3fc;box-shadow:0 6px 14px #0c4a6e12}
+  .btn.primary{background:linear-gradient(180deg,#0e7490,#0c4a6e);color:#f0f9ff;border-color:#0c4a6e;box-shadow:0 6px 16px #0e749035}
+  .btn.ghost{background:transparent}
+  .btn.small{padding:5px 9px;font-size:11px}
+  .btn:focus-visible{outline:2px solid #22d3ee;outline-offset:2px}
+  #wrap{max-width:980px;margin:0 auto;padding:0 12px 16px}
+  #board{background:linear-gradient(180deg,#f0f9ff 0%,#e0f2fe 100%);border:1px solid #bae6fd;border-radius:16px;overflow:hidden;box-shadow:0 16px 36px #0c4a6e15;position:relative}
+  #canvasWrap{position:relative;aspect-ratio:900/600;max-height:min(64vh,640px);background:#e0f2fe}
+  canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+  canvas.grabbing{cursor:grabbing}
+  @media(max-width:640px){#canvasWrap{aspect-ratio:4/3}}
+  #overlay{position:absolute;inset:0;display:grid;place-items:center;padding:16px;pointer-events:none}
+  .card{pointer-events:auto;background:linear-gradient(180deg,#f0f9fff2,#e0f2fef2);border:1px solid #bae6fd;border-radius:16px;padding:16px 14px;max-width:560px;width:100%;box-shadow:0 18px 44px #0c4a6e18;backdrop-filter: blur(8px);text-align:center;animation:pop .36s cubic-bezier(.22,.8,.3,1)}
+  @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)} to{opacity:1;transform:none}}
+  .card h2{margin:2px 0 6px;font-size:20px;color:#0c4a6e}
+  .card p{margin:0;color:#0f2a3a;line-height:1.5;font-size:13px}
+  .card .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+  .hint{font-size:11px;color:var(--muted);margin-top:8px}
+  .badge{display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border-radius:999px;background:#e0f2fe;border:1px solid #bae6fd;color:#0c4a6e;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+  #hud{position:absolute;left:8px;right:8px;top:8px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;font-size:11px}
+  #hud .chip{pointer-events:auto;background:#f0f9ffdd;border:1px solid #bae6fd;border-radius:999px;padding:5px 9px;display:flex;align-items:center;gap:7px;box-shadow:0 4px 12px #0001;backdrop-filter: blur(4px)}
+  #hud .chip b{color:var(--ac)}
+  #herbier{position:fixed;inset:0;background:#0c4a6e22;backdrop-filter: blur(7px);display:none;place-items:center;padding:14px;z-index:20}
+  #herbier.open{display:grid}
+  .sheet{background:linear-gradient(180deg,#f0f9ff,#e0f2fe);border:1px solid #bae6fd;border-radius:16px;max-width:720px;width:100%;max-height:88vh;overflow:auto;box-shadow:0 22px 54px #0c4a6e20;animation:pop .26s ease}
+  .sheet header{margin:0;padding:12px 14px;border:none;border-bottom:1px solid #bae6fd;background:transparent;box-shadow:none;border-radius:0}
+  .sheet header h3{margin:0;font-size:15px;color:#0c4a6e}
+  .grid{display:grid;grid-template-columns: repeat(auto-fill,minmax(200px,1fr));gap:10px;padding:12px}
+  .tile{background:#f0f9ff;border:1px solid #bae6fd;border-radius:12px;padding:10px;text-align:left;transition:.2s}
+  .tile.done{border-color:#0e7490;box-shadow:0 6px 16px #0e749012;background:linear-gradient(180deg,#f0f9ff,#bae6fd55)}
+  .tile .thumb{height:72px;border-radius:8px;background:linear-gradient(180deg,#e0f2fe,#bae6fd);border:1px solid #bae6fd;display:grid;place-items:center;overflow:hidden;position:relative}
+  .tile h4{margin:7px 0 2px;font-size:13px;color:#0c4a6e}
+  .tile p{margin:0;color:var(--muted);font-size:11px;line-height:1.35}
+  .tile .tag{font-size:10px;color:var(--ac);font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+  footer{max-width:980px;margin:8px auto 14px;padding:0 12px;color:var(--muted);font-size:10px;display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between}
+  footer kbd{border:1px solid #bae6fd;background:#f0f9ff;border-bottom-width:2px;padding:1px 5px;border-radius:6px;font-size:10px;color:#0c4a6e}
+  .toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%) translateY(12px);background:#f0f9ff;border:1px solid #bae6fd;color:#0c4a6e;padding:7px 11px;border-radius:999px;font-size:11px;opacity:0;pointer-events:none;transition:.28s;z-index:50;box-shadow:0 10px 22px #0c4a6e15}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media (prefers-reduced-motion: reduce){ *{animation:none !important;transition:none !important} }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="emoji" aria-hidden="true">🕊️</div>
+    <div>
+      <h1>Le Port aux Grues de Papier</h1>
+      <p>Vent — pli — harbor</p>
+    </div>
+  </div>
+  <div class="meta">
+    <div class="title" id="titleEl">Port — 0/5 traversées</div>
+    <div class="sub" id="subEl">Place les souffles, guide la grue jusqu’au quai</div>
+    <div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="progBar"></i><span id="progText">0%</span></div>
+  </div>
+  <div class="actions">
+    <button class="btn small" id="btnHerbier" aria-label="Collection (H)">Collection <span id="herbCount" style="opacity:.7">(0/5)</span></button>
+    <button class="btn small ghost" id="btnHelp" aria-label="Aide">?</button>
+    <button class="btn small ghost" id="btnMute" aria-label="Son">🔊</button>
+    <button class="btn small ghost" id="btnReset" aria-label="Recommencer">↺</button>
+  </div>
+</header>
+
+<div id="wrap">
+  <div id="board">
+    <div id="canvasWrap">
+      <canvas id="c" width="900" height="600" aria-label="Port aux grues — place les souffles"></canvas>
+      <div id="hud" aria-hidden="true">
+        <div class="chip">Grues <b id="scoreEl">0</b> <span style="opacity:.6">port</span></div>
+        <div class="chip" id="windChip" style="opacity:0;transition:.28s">🍃 brise</div>
+        <div class="chip"><span id="levelEl">Traversée 1/5</span> · <span id="tryEl">0 essais</span></div>
+      </div>
+      <div id="overlay" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div>
+    <kbd>Souris / doigt</kbd> glisser souffle &nbsp; <kbd>Mollette / Q/E</kbd> orienter &nbsp; <kbd>H</kbd> collection &nbsp; <kbd>R</kbd> recommencer &nbsp; <kbd>M</kbd> son &nbsp; <kbd>1-5</kbd> traversée &nbsp; <kbd>Espace</kbd> impulsion
+  </div>
+  <div style="opacity:.7">Sauvegarde auto · <span id="saveInfo">mémoire locale</span> · <span id="capInfo"></span></div>
+</footer>
+
+<div id="herbier" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Collection">
+    <header>
+      <div>
+        <h3>Collection — cinq traversées</h3>
+        <div style="color:var(--muted);font-size:11px">Chaque quai a sa forme. La grue doit l’effleurer sans toucher les coques.</div>
+      </div>
+      <button class="btn small" id="btnCloseHerbier">Fermer</button>
+    </header>
+    <div class="grid" id="herbGrid"></div>
+    <div style="padding:0 12px 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <button class="btn small ghost" id="btnExport">Copier sauvegarde</button>
+      <button class="btn small ghost" id="btnClear">Effacer progression</button>
+      <span id="lbInfo" style="font-size:11px;color:var(--muted)"></span>
+      <span style="margin-left:auto;font-size:11px;color:var(--muted)"><kbd>Échap</kbd> fermer</span>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+'use strict';
+const $=s=>document.getElementById(s);
+const c=$('c'), g=c.getContext('2d');
+const overlay=$('overlay'), toastEl=$('toast');
+const progBar=$('progBar'), progText=$('progText'), titleEl=$('titleEl'), subEl=$('subEl');
+const scoreEl=$('scoreEl'), levelEl=$('levelEl'), tryEl=$('tryEl');
+const saveInfo=$('saveInfo'), capInfo=$('capInfo'), herbCount=$('herbCount');
+
+let toastT=null; function toast(m,ms=2200){ toastEl.textContent=m; toastEl.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=> toastEl.classList.remove('show'), ms); }
+
+// Atlas
+let atlas=null, caps={progression:false, identite:false, classement:false, memoire:true};
+function readAtlas(){ try{ if(window.atlasJeu){ atlas=window.atlasJeu; caps=atlas.capacites||caps; return true; } }catch{} return false; }
+readAtlas(); let atlasTries=0; const atlasTimer=setInterval(()=>{ if(readAtlas()){ refreshCap(); clearInterval(atlasTimer);} else if(++atlasTries>20) clearInterval(atlasTimer); },130);
+window.addEventListener('message', e=>{ if(e&&e.data&&(e.data.type==='atlasJeu:ready'||e.data.atlasJeu)){ readAtlas(); refreshCap(); } });
+function refreshCap(){
+  const hp=!!caps.progression, hc=!!caps.classement, hi=!!caps.identite;
+  capInfo.textContent = hp?'progression · compte':'mémoire locale';
+  if(hc) capInfo.textContent+=' · classement';
+  if(hi && atlas && atlas.identite && atlas.identite.pseudo) capInfo.textContent+=' · '+atlas.identite.pseudo;
+  if(hp) saveInfo.textContent='progression · compte Atlas';
+  const lb=$('lbInfo'); if(lb) lb.textContent = hc ? 'Classement actif — envoi à chaque traversée.' : 'Progression locale.';
+}
+refreshCap();
+
+// Save
+const LS_KEY='paper-crane-harbor-v1';
+function defaultSave(){ return { bestScore:0, levels:[0,0,0,0,0], seenIntro:false, tries:0 }; }
+function loadSave(){
+  try{ if(atlas && typeof atlas.charger==='function'){ const d=atlas.charger(); if(d && typeof d==='object' && Object.keys(d).length) return {...defaultSave(), ...d}; } }catch{}
+  try{ const raw=localStorage.getItem(LS_KEY); if(raw) return {...defaultSave(), ...JSON.parse(raw)}; }catch{}
+  return defaultSave();
+}
+function saveSave(s){ try{ localStorage.setItem(LS_KEY, JSON.stringify(s)); }catch{} try{ if(atlas && typeof atlas.sauver==='function') atlas.sauver(s); }catch{} }
+let SAVE=loadSave();
+if(readAtlas()){ try{ const d=atlas.charger(); if(d && Array.isArray(d.levels) && d.levels.join(',').length > SAVE.levels.join(',').length) SAVE={...SAVE,...d}; }catch{} }
+
+// Audio
+let AC=null, muted=false;
+try{ if(localStorage.getItem('crane-mute')==='1') muted=true; }catch{}
+function ensureAC(){ if(AC) return; try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch{} }
+function tone(f,dur=0.13,type='sine',gain=0.09,when=0){ if(muted||!AC) return; const o=AC.createOscillator(), gg=AC.createGain(); o.type=type; o.frequency.value=f; gg.gain.value=gain; o.connect(gg).connect(AC.destination); const t=AC.currentTime+when; gg.gain.setValueAtTime(gain,t); gg.gain.exponentialRampToValueAtTime(0.0001,t+dur); o.start(t); o.stop(t+dur+0.02); }
+function sfxFlap(){ ensureAC(); tone(520,0.09,'triangle',0.06); tone(780,0.09,'sine',0.05,0.04); }
+function sfxWind(){ ensureAC(); if(!AC||muted) return; const b=AC.createBuffer(1, AC.sampleRate*0.42, AC.sampleRate); const d=b.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,0.6)*0.18; const s=AC.createBufferSource(); s.buffer=b; const f=AC.createBiquadFilter(); f.type='highpass'; f.frequency.value=1200; const gg=AC.createGain(); gg.gain.value=0.12; s.connect(f).connect(gg).connect(AC.destination); s.start(); }
+function sfxDock(){ ensureAC(); [0,7,12].forEach((st,j)=> tone(392*Math.pow(2,st/12),0.28,'sine',0.10, j*0.08)); }
+function sfxBump(){ ensureAC(); tone(160,0.14,'square',0.06); }
+if(muted) $('btnMute').textContent='🔇';
+
+// Levels
+const LEVELS = [
+  {id:'calme', name:'Bassin calme', target:{x:810,y:300,r:34}, start:{x:90,y:300}, obstacles:[{x:380,y:210,w:86,h:22},{x:420,y:380,w:120,h:18}], wind:0.06, desc:'Premier souffle — droit devant.'},
+  {id:'chenal', name:'Chenal étroit', target:{x:810,y:300,r:32}, start:{x:90,y:300}, obstacles:[{x:280,y:140,w:22,h:180},{x:560,y:280,w:22,h:180},{x:400,y:460,w:180,h:22}], wind:0.07, desc:'Passe le goulet sans frôler.'},
+  {id:'ilot', name:'Îlot du milieu', target:{x:810,y:300,r:30}, start:{x:90,y:300}, obstacles:[{x:410,y:260,w:90,h:90, round:true},{x:320,y:480,w:140,h:18},{x:580,y:140,w:120,h:18}], wind:0.08, desc:'Contourne l’îlot par le bon bord.'},
+  {id:'armada', name:'Armada au mouillage', target:{x:810,y:460,r:30}, start:{x:90,y:140}, obstacles:[{x:260,y:200,w:100,h:24},{x:460,y:300,w:110,h:22},{x:340,y:400,w:120,h:20},{x:580,y:220,w:90,h:22}], wind:0.09, desc:'Quatre coques — trouve le passage.'},
+  {id:'brume', name:'Brume du soir', target:{x:810,y:140,r:28}, start:{x:90,y:460}, obstacles:[{x:300,y:320,w:22,h:160},{x:520,y:200,w:22,h:160},{x:380,y:180,w:140,h:18},{x:500,y:420,w:160,h:18}], wind:0.10, desc:'Dernier quai, vent de travers.'},
+];
+
+let W=900,H=600, DPR=Math.min(2, window.devicePixelRatio||1);
+let level = Math.min(5, Math.max(1, (SAVE.levels.findIndex(v=>v===0)+1)||1));
+if(SAVE.levels.every(v=>v===1)) level=5;
+let crane, fans=[], bursts=[], tries=SAVE.tries||0, score=SAVE.bestScore||0, finished=false, paused=false, lastT=0, grabbed=null, grabOff={x:0,y:0};
+
+function makeFans(){
+  // 3 fans default around middle
+  fans=[
+    {x:W*0.32, y:H*0.44, ang:0, r:34, grabbed:false},
+    {x:W*0.52, y:H*0.56, ang:0, r:34, grabbed:false},
+    {x:W*0.68, y:H*0.38, ang:0, r:34, grabbed:false},
+  ];
+}
+function resetCrane(){
+  const lv=LEVELS[level-1];
+  crane={x:lv.start.x, y:lv.start.y, vx:1.4, vy:0, rot:0, trail:[]};
+  tries++;
+  SAVE.tries=tries; saveSave(SAVE);
+  updateHeader();
+}
+function resetLevelState(){
+  makeFans(); resetCrane(); bursts=[]; finished=false; paused=false; hideOverlay();
+  updateHeader();
+  if(!SAVE.seenIntro && level===1) showIntro();
+}
+function updateHeader(){
+  const done=SAVE.levels.filter(v=>v===1).length;
+  titleEl.textContent=`Port — ${done}/5 traversées`; subEl.textContent=LEVELS[level-1].name + ' · ' + LEVELS[level-1].desc;
+  progBar.style.width=(done/5*100).toFixed(1)+'%'; progText.textContent=Math.round(done/5*100)+'%';
+  progBar.parentElement.setAttribute('aria-valuenow', String(Math.round(done/5*100)));
+  scoreEl.textContent=String(score); levelEl.textContent=`Traversée ${level}/5`; tryEl.textContent=`${tries} essais`; herbCount.textContent=`(${done}/5)`;
+}
+
+// Input
+function getPos(e){
+  const rect=c.getBoundingClientRect(); const sx=c.width/rect.width, sy=c.height/rect.height;
+  const cx=e.touches? e.touches[0].clientX : e.clientX, cy=e.touches? e.touches[0].clientY : e.clientY;
+  return {x:(cx-rect.left)*sx/DPR, y:(cy-rect.top)*sy/DPR};
+}
+function hitFan(x,y){
+  for(let i=fans.length-1;i>=0;i--){ const f=fans[i]; if(Math.hypot(x-f.x, y-f.y)< 34) return f; }
+  return null;
+}
+c.addEventListener('mousedown', e=>{
+  e.preventDefault(); ensureAC(); if(AC && AC.state==='suspended') AC.resume();
+  const p=getPos(e);
+  const f=hitFan(p.x,p.y);
+  if(f){ grabbed=f; grabOff.x=f.x-p.x; grabOff.y=f.y-p.y; c.classList.add('grabbing'); return; }
+  // click empties gives impulse to crane
+  if(Math.hypot(p.x - crane.x, p.y - crane.y) < 42){
+    const ang=Math.atan2(crane.y - p.y, crane.x - p.x);
+    crane.vx += Math.cos(ang)*1.8; crane.vy += Math.sin(ang)*1.8; sfxFlap();
+  }
+});
+c.addEventListener('mousemove', e=>{
+  const p=getPos(e);
+  if(grabbed){
+    grabbed.x = p.x + grabOff.x; grabbed.y = p.y + grabOff.y;
+    grabbed.x=Math.max(40, Math.min(W-40, grabbed.x));
+    grabbed.y=Math.max(80, Math.min(H-40, grabbed.y));
+  } else {
+    const f=hitFan(p.x,p.y);
+    c.style.cursor = f? 'grab' : 'default';
+  }
+});
+function endGrab(){ if(grabbed){ grabbed=null; c.classList.remove('grabbing'); } }
+c.addEventListener('mouseup', endGrab);
+c.addEventListener('mouseleave', endGrab);
+c.addEventListener('touchstart', e=>{ const p=getPos(e); const f=hitFan(p.x,p.y); if(f){ e.preventDefault(); c.dispatchEvent(new MouseEvent('mousedown',{clientX:e.touches[0].clientX, clientY:e.touches[0].clientY})); } }, {passive:false});
+c.addEventListener('touchmove', e=>{ if(grabbed){ e.preventDefault(); const t=e.touches[0]; c.dispatchEvent(new MouseEvent('mousemove',{clientX:t.clientX, clientY:t.clientY})); } }, {passive:false});
+c.addEventListener('touchend', e=>{ if(grabbed){ e.preventDefault(); endGrab(); } });
+c.addEventListener('wheel', e=>{
+  const p=getPos(e);
+  const f= hitFan(p.x,p.y) || grabbed;
+  if(f){ e.preventDefault(); f.ang += Math.sign(e.deltaY)*0.09; }
+}, {passive:false});
+window.addEventListener('keydown', e=>{
+  const k=e.key.toLowerCase();
+  if(k==='r'){ resetLevelState(); toast('Traversée recommencée'); }
+  if(k==='m'){ toggleMute(); }
+  if(k==='h'){ toggleHerbier(); }
+  if(k==='q'){ if(grabbed) grabbed.ang-=0.12; else fans[0].ang-=0.12; }
+  if(k==='e'){ if(grabbed) grabbed.ang+=0.12; else fans[0].ang+=0.12; }
+  if(k===' '){ e.preventDefault(); crane.vx+= (Math.random()-0.5)*0.6; crane.vy-=1.2; sfxFlap(); }
+  if(k>='1'&&k<='5'){ level=parseInt(k,10); resetLevelState(); }
+  if(k==='escape' && $('herbier').classList.contains('open')) closeHerbier();
+});
+
+// Update
+function update(dt){
+  if(paused) return;
+  // wind from fans
+  for(const f of fans){
+    const d=Math.hypot(crane.x - f.x, crane.y - f.y);
+    if(d< 140){
+      const angDiff = Math.atan2(crane.y - f.y, crane.x - f.x) - f.ang;
+      const norm = Math.atan2(Math.sin(angDiff), Math.cos(angDiff));
+      if(Math.abs(norm) < 0.95){ // ~54deg cone
+        const push = (1 - d/140)* 0.22;
+        crane.vx += Math.cos(f.ang)*push;
+        crane.vy += Math.sin(f.ang)*push;
+        if(Math.random()<0.04) sfxWind();
+      }
+    }
+  }
+  // global wind slight
+  crane.vx += (Math.random()-0.5)*0.008; crane.vy += (Math.random()-0.5)*0.008;
+  crane.vx*=0.995; crane.vy*=0.995;
+  crane.x+=crane.vx; crane.y+=crane.vy;
+  crane.rot = Math.atan2(crane.vy, crane.vx);
+  crane.trail.push({x:crane.x, y:crane.y, a:0.45}); if(crane.trail.length>18) crane.trail.shift();
+  for(const t of crane.trail) t.a*=0.97;
+  // bounds
+  if(crane.x<12){ crane.x=12; crane.vx*=-0.4; sfxBump(); }
+  if(crane.x>W-12){ crane.x=W-12; crane.vx*=-0.4; sfxBump(); }
+  if(crane.y<78){ crane.y=78; crane.vy*=-0.4; sfxBump(); }
+  if(crane.y>H-12){ crane.y=H-12; crane.vy*=-0.4; sfxBump(); }
+  // obstacles
+  const lv=LEVELS[level-1];
+  for(const ob of lv.obstacles){
+    const rx = ob.round ? ob.x+ob.w/2 : ob.x+ob.w/2, ry= ob.round? ob.y+ob.h/2 : ob.y+ob.h/2;
+    const rw = ob.round? ob.w/2 : ob.w/2, rh= ob.round? ob.h/2 : ob.h/2;
+    let hit=false;
+    if(ob.round){
+      hit = Math.hypot(crane.x - rx, crane.y - ry) < rw+10;
+    } else {
+      const closestX=Math.max(ob.x, Math.min(crane.x, ob.x+ob.w));
+      const closestY=Math.max(ob.y, Math.min(crane.y, ob.y+ob.h));
+      hit = Math.hypot(crane.x-closestX, crane.y-closestY) < 10;
+    }
+    if(hit){
+      // bump back
+      const ang=Math.atan2(crane.y - ry, crane.x - rx);
+      crane.x = rx + Math.cos(ang)*(rw+16);
+      crane.y = ry + Math.sin(ang)*(rh+16);
+      crane.vx = Math.cos(ang)*1.2; crane.vy = Math.sin(ang)*1.2;
+      sfxBump(); bursts.push({x:crane.x,y:crane.y, vx:(Math.random()-0.5)*3, vy:(Math.random()-0.5)*3, life:1, r:1.6, col:'#ef4444'});
+      // penalty
+      score=Math.max(0, score-6);
+    }
+  }
+  // target
+  const tgt=lv.target;
+  if(Math.hypot(crane.x - tgt.x, crane.y - tgt.y) < tgt.r && !finished){
+    finished=true; onWin();
+  }
+  // bursts
+  for(let i=bursts.length-1;i>=0;i--){ const b=bursts[i]; b.x+=b.vx; b.y+=b.vy; b.vy+=0.08; b.life-=dt*2.4; if(b.life<=0) bursts.splice(i,1); }
+  updateHeader();
+}
+function onWin(){
+  SAVE.levels[level-1]=1; score+=180; SAVE.bestScore=Math.max(SAVE.bestScore||0, score); saveSave(SAVE);
+  if(caps.classement && atlas && typeof atlas.soumettreScore==='function'){ atlas.soumettreScore(score, `traversée ${level} — ${LEVELS[level-1].name}`).then(()=> toast('Score au classement 🕊️')).catch(()=>{}); }
+  sfxDock();
+  for(let i=0;i<22;i++) bursts.push({x:LEVELS[level-1].target.x, y:LEVELS[level-1].target.y, vx:(Math.random()-0.5)*5, vy:(Math.random()-0.5)*5-0.5, life:1, r:1.8+Math.random()*1.8, col:'#22d3ee'});
+  setTimeout(showWin, 520);
+}
+
+// Draw
+function draw(){
+  g.setTransform(DPR,0,0,DPR,0,0);
+  g.clearRect(0,0,W,H);
+  const t=Date.now()*0.001;
+  // water
+  const grad=g.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0,'#e0f2fe'); grad.addColorStop(0.5,'#bae6fd'); grad.addColorStop(1,'#0ea5e9');
+  g.fillStyle=grad; g.fillRect(0,0,W,H);
+  // waves
+  g.save(); g.globalAlpha=0.18; g.strokeStyle='#fff'; g.lineWidth=1;
+  for(let y=140;y<H;y+=26){
+    g.beginPath();
+    for(let x=0;x<=W;x+=18){
+      const yy = y + Math.sin(x*0.012 + t*0.9 + y*0.02)*3.5;
+      if(x===0) g.moveTo(x,yy); else g.lineTo(x,yy);
+    }
+    g.stroke();
+  }
+  g.restore();
+  // docks
+  g.fillStyle='#7c4a03'; g.globalAlpha=0.14;
+  g.fillRect(0, H-46, W, 46); g.globalAlpha=1;
+  g.fillStyle='#92400e'; g.fillRect(0, H-12, W, 12);
+  // obstacles (boats/docks)
+  const lv=LEVELS[level-1];
+  for(const ob of lv.obstacles){
+    g.save(); g.shadowColor='#0002'; g.shadowBlur=8; g.shadowOffsetY=3;
+    if(ob.round){
+      g.fillStyle='#1e3a5f'; g.beginPath(); g.ellipse(ob.x+ob.w/2, ob.y+ob.h/2, ob.w/2, ob.h/2,0,0,Math.PI*2); g.fill();
+      g.fillStyle='#0f2a3a'; g.beginPath(); g.ellipse(ob.x+ob.w/2, ob.y+ob.h/2, ob.w/2*0.72, ob.h/2*0.55,0,0,Math.PI*2); g.fill();
+    } else {
+      g.fillStyle='#1e3a5f'; roundRect(g, ob.x, ob.y, ob.w, ob.h, 6); g.fill();
+      g.fillStyle='#0f2a3a'; roundRect(g, ob.x+6, ob.y+6, ob.w-12, ob.h-12, 4); g.fill();
+      // deck line
+      g.strokeStyle='#2a5a7a'; g.lineWidth=1; g.globalAlpha=0.5;
+      g.beginPath(); g.moveTo(ob.x+10, ob.y+ob.h/2); g.lineTo(ob.x+ob.w-10, ob.y+ob.h/2); g.stroke(); g.globalAlpha=1;
+    }
+    g.restore();
+  }
+  // target harbor
+  const tgt=lv.target;
+  g.save(); g.globalAlpha=0.18; g.fillStyle='#22d3ee'; g.beginPath(); g.arc(tgt.x,tgt.y,tgt.r+14,0,Math.PI*2); g.fill(); g.globalAlpha=1;
+  g.strokeStyle='#fff'; g.lineWidth=2; g.setLineDash([8,6]); g.beginPath(); g.arc(tgt.x,tgt.y,tgt.r,0,Math.PI*2); g.stroke(); g.setLineDash([]);
+  g.fillStyle='#fff'; g.globalAlpha=0.92; g.beginPath(); g.arc(tgt.x,tgt.y,4,0,Math.PI*2); g.fill(); g.globalAlpha=1;
+  g.fillStyle='#0c4a6e'; g.font='700 10px ui-sans-system'; g.textAlign='center'; g.fillText('QUAI', tgt.x, tgt.y+4); g.textAlign='left';
+  // start
+  g.fillStyle='#f0f9ff'; g.strokeStyle='#0e7490'; g.lineWidth=1.4; g.beginPath(); g.arc(lv.start.x, lv.start.y, 14,0,Math.PI*2); g.fill(); g.stroke();
+  g.fillStyle='#0e7490'; g.font='800 9px ui-sans-system'; g.textAlign='center'; g.fillText('DÉPART', lv.start.x, lv.start.y+4); g.textAlign='left';
+  g.restore();
+  // fans
+  for(const f of fans){
+    const isGrab = grabbed===f;
+    g.save(); g.translate(f.x,f.y); g.rotate(f.ang);
+    if(isGrab){ g.shadowColor='#0ea5e9'; g.shadowBlur=12; }
+    // base
+    g.fillStyle='#f0f9ff'; g.strokeStyle='#7dd3fc'; g.lineWidth=1.2;
+    g.beginPath(); g.arc(0,0,18,0,Math.PI*2); g.fill(); g.stroke();
+    // arrow
+    g.fillStyle=isGrab?'#0ea5e9':'#0c4a6e';
+    g.beginPath(); g.moveTo(14,0); g.lineTo(-8,-9); g.lineTo(-4,0); g.lineTo(-8,9); g.closePath(); g.fill();
+    // fan blades hint
+    g.strokeStyle='#bae6fd'; g.lineWidth=1; g.globalAlpha=0.6;
+    for(let i=0;i<3;i++){ g.beginPath(); g.moveTo(0,0); g.lineTo(Math.cos(i*2.094)*10, Math.sin(i*2.094)*10); g.stroke(); }
+    g.globalAlpha=1;
+    g.restore();
+    // wind cone preview
+    g.save(); g.globalAlpha=0.10; g.fillStyle='#0ea5e9';
+    g.beginPath(); g.moveTo(f.x,f.y);
+    const len=110, half=0.62;
+    const p1x=f.x+Math.cos(f.ang-half)*len, p1y=f.y+Math.sin(f.ang-half)*len;
+    const p2x=f.x+Math.cos(f.ang+half)*len, p2y=f.y+Math.sin(f.ang+half)*len;
+    g.moveTo(f.x,f.y); g.lineTo(p1x,p1y); g.lineTo(p2x,p2y); g.closePath(); g.fill();
+    g.restore();
+  }
+  // crane trail
+  for(let i=0;i<crane.trail.length;i++){
+    const p=crane.trail[i]; g.globalAlpha=p.a*0.22; g.fillStyle='#fff';
+    g.beginPath(); g.arc(p.x,p.y, 2.2,0,Math.PI*2); g.fill();
+  }
+  g.globalAlpha=1;
+  // crane
+  g.save(); g.translate(crane.x, crane.y); g.rotate(crane.rot);
+  // shadow
+  g.fillStyle='rgba(0,0,0,0.14)'; g.beginPath(); g.ellipse(3,6,14,5,0,0,Math.PI*2); g.fill();
+  // paper crane origami (stylized)
+  g.fillStyle='#fff'; g.strokeStyle='#bae6fd'; g.lineWidth=1.1;
+  // body
+  g.beginPath();
+  g.moveTo(18,0); g.lineTo(4,-10); g.lineTo(-10,-6); g.lineTo(-14,0); g.lineTo(-10,6); g.lineTo(4,10); g.closePath(); g.fill(); g.stroke();
+  // wings fold lines
+  g.strokeStyle='#7dd3fc'; g.lineWidth=0.9; g.globalAlpha=0.9;
+  g.beginPath(); g.moveTo(4,-10); g.lineTo(4,10); g.stroke();
+  g.beginPath(); g.moveTo(-10,-6); g.lineTo(4,-10); g.stroke();
+  g.beginPath(); g.moveTo(-10,6); g.lineTo(4,10); g.stroke();
+  // head beak
+  g.fillStyle='#0e7490'; g.beginPath(); g.moveTo(18,0); g.lineTo(24,-2); g.lineTo(24,2); g.closePath(); g.fill();
+  // eye
+  g.fillStyle='#0c4a6e'; g.beginPath(); g.arc(10,-3,1.1,0,Math.PI*2); g.fill();
+  g.restore();
+  g.globalAlpha=1;
+  // bursts
+  for(const b of bursts){
+    g.globalAlpha=Math.max(0,b.life)*0.9; g.fillStyle=b.col||'#22d3ee'; g.shadowColor=b.col||'#22d3ee'; g.shadowBlur=6;
+    g.beginPath(); g.arc(b.x,b.y,b.r,0,Math.PI*2); g.fill(); g.shadowBlur=0; g.globalAlpha=1;
+  }
+}
+function roundRect(ctx,x,y,w,h,r){ r=Math.min(r,w/2,h/2); ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+
+// Overlays
+function show(html){ overlay.innerHTML=html; overlay.style.pointerEvents='auto'; paused=true; overlay.firstElementChild?.focus?.(); }
+function hideOverlay(){ overlay.innerHTML=''; overlay.style.pointerEvents='none'; paused=false; lastT=performance.now(); }
+function showIntro(){
+  show(`<div class="card" role="dialog" aria-label="Bienvenue">
+    <div class="badge">🕊️ prêt à plier</div>
+    <h2>Le vent porte les grues</h2>
+    <p>Trois souffles à placer. <b style="color:#0e7490">Glisse</b> un souffle, <b>oriente</b> à la mollette ou <kbd>Q</kbd>/<kbd>E</kbd>. La grue suit le souffle qui l’effleure.</p>
+    <p style="font-size:11px;color:var(--muted);margin-top:8px">Clique la grue pour une petite impulsion. Évite les coques.</p>
+    <div class="row">
+      <button class="btn primary" id="btnGo">Envoyer</button>
+      <button class="btn" id="btnHow">Détails</button>
+    </div>
+    <div class="hint">Sauvegarde : ${caps.progression?'compte Atlas':'mémoire locale'} · 5 traversées</div>
+  </div>`);
+  $('btnGo')?.addEventListener('click', ()=>{ SAVE.seenIntro=true; saveSave(SAVE); hideOverlay(); toast('Souffle placé — à toi 🕊️'); });
+  $('btnHow')?.addEventListener('click', showHelp);
+}
+function showHelp(){
+  show(`<div class="card" role="dialog" aria-label="Aide">
+    <div class="badge">✦ mode d’emploi</div>
+    <h2>Comment traverser ?</h2>
+    <div style="text-align:left;font-size:12px;color:#0c4a6e;line-height:1.55;margin:8px 0">
+      <b style="color:#0e7490">Souffles :</b> 3 disques. Glisse-les, oriente (mollette/<kbd>Q</kbd>/<kbd>E</kbd>). Le cône clair montre la poussée.<br>
+      <b>Grue :</b> elle avance seule ; chaque souffle dans son cône la pousse. Clique la grue = petite impulsion.<br>
+      <b>Obstacles :</b> coques sombres — toucher = rebond + malus.<br>
+      <b>Quai :</b> cercle pointillé. 5 traversées, <kbd>H</kbd> collection, <kbd>1-5</kbd> direct, <kbd>R</kbd> recommencer, <kbd>Espace</kbd> impulsion.
+    </div>
+    <div class="row">
+      <button class="btn primary" id="btnOk">Compris</button>
+      <button class="btn" id="btnHerb2">Collection</button>
+    </div>
+  </div>`);
+  $('btnOk')?.addEventListener('click', hideOverlay);
+  $('btnHerb2')?.addEventListener('click', ()=>{ hideOverlay(); openHerbier(); });
+}
+function showWin(){
+  const done=SAVE.levels.filter(v=>v===1).length;
+  const isLast = done===5 && level===5;
+  const next = level<5 ? LEVELS[level] : null;
+  show(`<div class="card" role="dialog" aria-label="Traversée réussie">
+    <div class="badge">✦ à bon port</div>
+    <h2 style="color:#0c4a6e">${LEVELS[level-1].name} — traversée</h2>
+    <p>Grue à quai en ${tries} essais.<br>Score <b style="color:#0e7490">${score}</b> · ${done}/5 traversées</p>
+    <div style="margin:8px auto 0;display:flex;gap:6px;justify-content:center">
+      ${LEVELS.map((lv,i)=> `<span style="width:28px;height:28px;border-radius:50%;background:${SAVE.levels[i]?'#0e7490':'#e0f2fe'};color:${SAVE.levels[i]?'#fff':'#0e7490'};border:1px solid #bae6fd;display:grid;place-items:center;font-size:11px;font-weight:800">${SAVE.levels[i]?'✓':i+1}</span>`).join('')}
+    </div>
+    <div class="row">
+      ${isLast ? `<button class="btn primary" id="btnRevoir">Collection</button><button class="btn" id="btnRejouer">Recommencer</button>` : `<button class="btn primary" id="btnNext">${next? 'Traversée suivante — '+next.name : 'Continuer'}</button><button class="btn" id="btnHerbWin">Collection</button>`}
+      ${caps.classement? `<button class="btn small" id="btnLB">Classement</button>`:''}
+      <button class="btn small ghost" id="btnShare">Partager</button>
+    </div>
+    ${isLast? `<p style="margin-top:10px;color:#0e7490;font-weight:700">🕊️ Cinq grues à bon port — le harbor respire.</p>`:''}
+  </div>`);
+  $('btnNext')?.addEventListener('click', ()=>{ level=Math.min(5, level+1); resetLevelState(); });
+  $('btnHerbWin')?.addEventListener('click', ()=>{ hideOverlay(); openHerbier(); });
+  $('btnRevoir')?.addEventListener('click', ()=>{ hideOverlay(); openHerbier(); });
+  $('btnRejouer')?.addEventListener('click', ()=>{ SAVE.levels=[0,0,0,0,0]; score=0; tries=0; level=1; saveSave(SAVE); resetLevelState(); hideOverlay(); });
+  $('btnShare')?.addEventListener('click', async ()=>{
+    const txt=`Le Port aux Grues de Papier — ${done}/5 traversées, ${score} pts 🕊️`;
+    try{ if(navigator.share) await navigator.share({title:document.title, text:txt, url:location.href}); else await navigator.clipboard.writeText(txt+' '+location.href); toast('Lien copié'); }catch{ toast(txt); }
+  });
+  $('btnLB')?.addEventListener('click', async ()=>{
+    if(!atlas || !caps.classement) return toast('Classement hors ligne');
+    try{ const lb=await atlas.classement(20); const lines=(lb?.entrees||lb?.entries||[]).map((e,i)=> `${i+1}. ${e.pseudo||e.name||'—'} — ${e.score} ${lb.unite||'grues'}`).join('\n'); alert('Classement — '+(lb?.titre||'Grues à bon port')+'\n'+(lines||'Pas encore de scores')); }catch{ toast('Classement indisponible'); }
+  });
+}
+function openHerbier(){
+  const grid=$('herbGrid'); grid.innerHTML='';
+  LEVELS.forEach((lv,i)=>{
+    const done=SAVE.levels[i]===1;
+    const d=document.createElement('div'); d.className='tile'+(done?' done':'');
+    d.innerHTML=`
+      <div class="thumb" style="background:linear-gradient(180deg,#e0f2fe,#bae6fd)">
+        <div style="font-size:26px">${done?'🕊️':'○'}</div>
+        <span style="position:absolute;right:8px;top:8px;background:${done?'#0e7490':'#f0f9ff'};color:${done?'#fff':'#0e7490'};border:1px solid #bae6fd;font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px">${done?'à quai':'à faire'}</span>
+      </div>
+      <div class="tag">Traversée ${i+1}</div>
+      <h4>${lv.name}</h4>
+      <p>${lv.desc}</p>
+      <button class="btn small" data-go="${i+1}" style="margin-top:8px">${done?'Rejouer':'Jouer'}</button>
+    `;
+    grid.appendChild(d);
+  });
+  grid.querySelectorAll('[data-go]').forEach(b=>{
+    b.addEventListener('click', ()=>{ level=parseInt(b.getAttribute('data-go'),10); resetLevelState(); closeHerbier(); toast(`Traversée ${level} — ${LEVELS[level-1].name}`); });
+  });
+  $('herbier').classList.add('open'); $('herbier').setAttribute('aria-hidden','false'); paused=true;
+}
+function closeHerbier(){ $('herbier').classList.remove('open'); $('herbier').setAttribute('aria-hidden','true'); paused=false; lastT=performance.now(); }
+function toggleHerbier(){ if($('herbier').classList.contains('open')) closeHerbier(); else openHerbier(); }
+
+// Controls
+$('btnHerbier').addEventListener('click', toggleHerbier);
+$('btnHelp').addEventListener('click', showHelp);
+$('btnCloseHerbier').addEventListener('click', closeHerbier);
+$('herbier').addEventListener('click', e=>{ if(e.target===$('herbier')) closeHerbier(); });
+$('btnMute').addEventListener('click', toggleMute);
+function toggleMute(){ muted=!muted; $('btnMute').textContent=muted?'🔇':'🔊'; try{ localStorage.setItem('crane-mute', muted?'1':'0'); }catch{} if(!muted) ensureAC(); toast(muted?'Son coupé':'Son activé'); }
+$('btnReset').addEventListener('click', ()=>{ resetLevelState(); toast('Traversée recommencée'); });
+$('btnExport').addEventListener('click', async ()=>{ const s=JSON.stringify(SAVE,null,2); try{ await navigator.clipboard.writeText(s); toast('Sauvegarde copiée'); }catch{ prompt('Sauvegarde:', s); } });
+$('btnClear').addEventListener('click', ()=>{ if(!confirm('Effacer progression ?')) return; SAVE=defaultSave(); score=0; tries=0; level=1; saveSave(SAVE); updateHeader(); closeHerbier(); resetLevelState(); toast('Progression effacée'); });
+
+// Resize
+function resize(){ DPR=Math.min(2, window.devicePixelRatio||1); c.width=900*DPR; c.height=600*DPR; c.style.width='100%'; c.style.height='100%'; }
+window.addEventListener('resize', resize); resize();
+
+// Main loop
+function loop(ts){
+  if(!lastT) lastT=ts;
+  const dt=Math.min(0.033, (ts-lastT)/1000); lastT=ts;
+  update(dt); draw(); requestAnimationFrame(loop);
+}
+(function init(){
+  resetLevelState();
+  const done=SAVE.levels.filter(v=>v===1).length;
+  level = Math.min(5, Math.max(1, (SAVE.levels.findIndex(v=>v===0)+1)||1));
+  if(done===5) level=5;
+  updateHeader();
+  try{ const u=new URL(location.href); const q=u.searchParams.get('traversee'); if(q){ const n=parseInt(q,10); if(n>=1&&n<=5){ level=n; resetLevelState(); } } if(u.searchParams.get('collection')==='1') setTimeout(openHerbier,300); }catch{}
+  c.tabIndex=0; requestAnimationFrame(loop);
+  setInterval(()=>{ if(Math.round(score)!==(SAVE.bestScore||0)){ SAVE.bestScore=Math.round(score); saveSave(SAVE); } }, 2200);
+  document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden'){ SAVE.bestScore=Math.max(SAVE.bestScore||0, Math.round(score)); saveSave(SAVE); } });
+  setTimeout(()=>{ if(readAtlas()){ try{ const d=atlas.charger(); if(d && Array.isArray(d.levels) && d.levels.join(',')!== SAVE.levels.join(',')){ SAVE={...SAVE,...d}; updateHeader(); toast('Progression du compte chargée 🕊️'); } }catch{} } }, 900);
+})();
+try{ if(caps.progression) saveInfo.textContent='progression · compte Atlas'; }catch{}
+window.__crane={ get SAVE(){return SAVE}, LEVELS };
+})();
+</script>
+</body>
+</html>
